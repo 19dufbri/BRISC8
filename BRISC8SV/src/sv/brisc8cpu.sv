@@ -1,38 +1,90 @@
-module brisc8cpu(
+module brisc8cpu (
     input logic clock,
     input logic reset,
-    input logic data_bus_in,
+    input logic [7:0] data_bus_in,
+
     output logic [7:0] data_bus_out,
-    output logic [7:0] address_out
+    output logic [7:0] address_out,
+    output logic bus_ctl_rw
 );
+    bus_src_t ctl_bus_src;
     logic [7:0] main_bus;
-    logic [7:0] a_bus;
-    logic [7:0] b_bus;
+    logic [7:0] reg_a_bus;
+    logic [7:0] reg_b_bus;
+    logic [7:0] alu_data_out;
+
+    logic [1:0] ctl_a_select;
+    logic [1:0] ctl_b_select;
+    logic [3:0] ctl_immediate;
+
+    logic ctl_pc_inc, ctl_write_en, ctl_swap_en, ctl_address_select;
+    logic ctl_operation_sel, ctl_load_immediate, ctl_immediate_hilo;
+    logic ctl_skl;
+
+    logic alu_a_lt_b;
+
+    always_comb begin
+        data_bus_out = reg_a_bus;
+
+        case (ctl_bus_src)
+            SRC_BUS: main_bus = data_bus_in;
+            SRC_ALU: main_bus = alu_data_out;
+            default: main_bus = 8'h00;
+        endcase
+    end
 
     register_file regs (
         .main_bus (main_bus),
         .reset (reset),
         .clock (clock),
-        .a_select (2'b00),  // TODO
-        .b_select (2'b00),  // TODO
-        .write_select (0),  // TODO
-        .write_en (0),      // TODO
-        .swap_en (0),       // TODO
-        .address_select (0),// TODO
-        .inc_pc (0),        // TODO
-        .alu_a (a_bus),
-        .alu_b (b_bus),
-        .address (address_out)
+
+        .alu_a_lt_b (alu_a_lt_b),
+
+        .ctl_a_select (ctl_a_select),
+        .ctl_b_select (ctl_b_select),
+        .ctl_write_en (ctl_write_en),
+        .ctl_swap_en (ctl_swap_en),
+        .ctl_address_select (ctl_address_select),
+        .ctl_inc_pc (ctl_pc_inc),
+        .ctl_skl (ctl_skl),
+
+        .reg_a (reg_a_bus),
+        .reg_b (reg_b_bus),
+        .reg_address (address_out)
     );
 
-    logic [7:0] alu_out;
     alu alu (
-        .a_input (a_bus),
-        .b_input (b_bus),
-        .immediate (0),     // TODO
-        .load_immediate (0),// TODO
-        .immediate_hilo (0),// TODO
-        .operation_type (0),// TODO
-        .data_out (alu_out)
+        .reg_a_input (reg_a_bus),
+        .reg_b_input (reg_b_bus),
+
+        .ctl_immediate (ctl_immediate),
+        .ctl_load_immediate (ctl_load_immediate),
+        .ctl_immediate_hilo (ctl_immediate_hilo),
+        .ctl_operation_type (ctl_operation_sel),
+
+        .alu_data_out (alu_data_out),
+        .alu_a_lt_b (alu_a_lt_b)
+    );
+    
+    control control (
+        .main_bus (main_bus), 
+        .clock (clock), 
+        .reset (reset), 
+
+        .ctl_bus_src (ctl_bus_src),
+        .ctl_pc_inc (ctl_pc_inc),
+        .ctl_write_en (ctl_write_en),
+        .ctl_swap_en (ctl_swap_en),
+        .ctl_address_select (ctl_address_select),
+        .ctl_operation_sel (ctl_operation_sel),
+        .ctl_load_immediate (ctl_load_immediate),
+        .ctl_immediate_hilo (ctl_immediate_hilo),
+        .ctl_skl (ctl_skl),
+
+        .ctl_immediate (ctl_immediate),
+        .ctl_a_select (ctl_a_select),
+        .ctl_b_select (ctl_b_select),
+
+        .bus_ctl_rw (bus_ctl_rw)
     );
 endmodule

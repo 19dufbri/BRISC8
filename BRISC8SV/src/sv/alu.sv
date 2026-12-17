@@ -1,29 +1,33 @@
 module alu(
-    input logic [7:0] a_input,
-    input logic [7:0] b_input,
-    input logic [3:0] immediate,
-    input logic load_immediate,
-    input logic immediate_hilo,
-    input logic operation_type,
-    output logic [7:0] data_out
+    input logic [7:0] reg_a_input,
+    input logic [7:0] reg_b_input,
+    input logic [3:0] ctl_immediate,
+    input logic ctl_load_immediate,
+    input logic ctl_immediate_hilo,
+    input logic ctl_operation_type,
+
+    output logic [7:0] alu_data_out,
+    output logic alu_a_lt_b
 );
     always_comb begin
-        if (load_immediate) begin
-            if (!immediate_hilo) begin
+        if (ctl_load_immediate) begin
+            if (!ctl_immediate_hilo) begin
                 // low
-                assign data_out = { immediate[3], immediate[3], immediate[3], immediate[3], immediate[3:0] };
+                alu_data_out = { ctl_immediate[3], ctl_immediate[3], ctl_immediate[3], ctl_immediate[3], ctl_immediate[3:0] };
             end else begin
                 // high
-                assign data_out = { immediate[3:0], a_input[3:0] };
+                alu_data_out = { ctl_immediate[3:0], reg_a_input[3:0] };
             end
         end else begin
-            if (!operation_type) begin
+            if (!ctl_operation_type) begin
                 // add
-                assign data_out = a_input + b_input;
+                alu_data_out = reg_a_input + reg_b_input;
             end else begin
                 // nand
-                assign data_out = ~(a_input & b_input);
+                alu_data_out = ~(reg_a_input & reg_b_input);
             end
         end
+
+        alu_a_lt_b = reg_a_input < reg_b_input;
     end
 endmodule

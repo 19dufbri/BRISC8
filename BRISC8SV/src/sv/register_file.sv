@@ -2,34 +2,38 @@ module register_file(
     input logic [7:0] main_bus,
     input logic reset,
     input logic clock,
-    input logic [1:0] a_select,
-    input logic [1:0] b_select,
-    input logic [1:0] write_select,
-    input logic write_en,
-    input logic swap_en,
-    input logic address_select,
-    input logic inc_pc,
-    output logic [7:0] alu_a,
-    output logic [7:0] alu_b,
-    output logic [7:0] address,
 
-    output logic [31:0] dbg_reg_state
+    input logic [1:0] ctl_a_select,
+    input logic [1:0] ctl_b_select,
+    input logic ctl_write_en,
+    input logic ctl_swap_en,
+    input logic ctl_address_select,
+    input logic ctl_inc_pc,
+    input logic ctl_skl,
+
+    input logic alu_a_lt_b,
+
+    output logic [7:0] reg_a,
+    output logic [7:0] reg_b,
+    output logic [7:0] reg_address
+
+    // output logic [31:0] dbg_reg_state
 );
     logic [3:0] write_select_decode;
     logic [3:0][7:0] data_in_decode;
     always_comb begin : register_select_decode
         for (int i = 0; i < 4; i++) begin : register_select_decode_loop
-            if (inc_pc) begin
+            if (ctl_inc_pc || (ctl_skl && alu_a_lt_b)) begin
                 data_in_decode[i] = i[1:0] == 2'b11 ? data_out_decode[3]+1 :  main_bus;
                 write_select_decode[i] = i[1:0] == 2'b11 ? 1 : 0;
-            end else if (swap_en) begin : register_select_decode_swap
-                data_in_decode[i] = (i[1:0] == a_select) ? data_out_decode[b_select] :
-                                    (i[1:0] == b_select) ? data_out_decode[a_select] :
+            end else if (ctl_swap_en) begin : register_select_decode_swap
+                data_in_decode[i] = (i[1:0] == ctl_a_select) ? data_out_decode[ctl_b_select] :
+                                    (i[1:0] == ctl_b_select) ? data_out_decode[ctl_a_select] :
                                     main_bus;
-                write_select_decode[i] = i[1:0] == a_select || i[1:0] == b_select;
+                write_select_decode[i] = i[1:0] == ctl_a_select || i[1:0] == ctl_b_select;
             end else begin : register_select_decode_not_swap
                 data_in_decode[i] = main_bus;
-                write_select_decode[i] = i[1:0] == write_select ? write_en : 0;
+                write_select_decode[i] = i[1:0] == ctl_a_select ? ctl_write_en : 0;
             end
         end
     end
@@ -43,9 +47,9 @@ module register_file(
         .data_out (data_out_decode)
     );
 
-    assign alu_a = data_out_decode[a_select];
-    assign alu_b = data_out_decode[b_select];
-    assign address = data_out_decode[address_select ? b_select : 3];
+    assign reg_a = data_out_decode[ctl_a_select];
+    assign reg_b = data_out_decode[ctl_b_select];
+    assign reg_address = data_out_decode[ctl_address_select ? ctl_b_select : 3];
 
-    assign dbg_reg_state = {data_out_decode[3], data_out_decode[2], data_out_decode[1], data_out_decode[0]};
+    //assign dbg_reg_state = {data_out_decode[3], data_out_decode[2], data_out_decode[1], data_out_decode[0]};
 endmodule
