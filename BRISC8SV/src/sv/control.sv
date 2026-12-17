@@ -21,7 +21,6 @@ module control(
 
     output logic bus_ctl_rw
 );
-    reg reset_wait;
     reg [7:0] instruction;
     reg phase;
 
@@ -31,9 +30,9 @@ module control(
     always_ff @(posedge clock) begin
         if (reset) begin
             phase      <= 1'b0;
-        end 
-        
-        phase <= ~phase;
+        end else begin
+            phase <= !phase;
+        end
 
         if (!phase) begin
             instruction <= main_bus;
@@ -47,7 +46,7 @@ module control(
         ctl_immediate = { instruction[5:4], instruction[1:0] };
 
         ctl_load_immediate = ~instruction[7];
-        ctl_immediate_hilo = ~instruction[6];
+        ctl_immediate_hilo = instruction[6];
         ctl_operation_sel = instruction[4];
 
         ctl_pc_inc = 0;
@@ -61,7 +60,7 @@ module control(
         case (phase)
             'b0: begin
                 // Fetch phase
-                ctl_pc_inc = ~reset_wait;
+                ctl_pc_inc = ~reset;
             end
             'b1: begin
                 // Decode phase
