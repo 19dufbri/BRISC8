@@ -1,4 +1,4 @@
-module brisc8cpu (
+module brisc8_cpu (
     input logic clock,
     input logic reset,
     input logic [7:0] data_bus_in,

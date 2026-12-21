@@ -16,8 +16,6 @@ module register_file(
     output logic [7:0] reg_a,
     output logic [7:0] reg_b,
     output logic [7:0] reg_address
-
-    // output logic [31:0] dbg_reg_state
 );
     logic [3:0] write_select_decode;
     logic [3:0][7:0] data_in_decode;
@@ -50,6 +48,4 @@ module register_file(
     assign reg_a = data_out_decode[ctl_a_select];
     assign reg_b = data_out_decode[ctl_b_select];
     assign reg_address = data_out_decode[ctl_address_select ? ctl_b_select : 3];
-
-    //assign dbg_reg_state = {data_out_decode[3], data_out_decode[2], data_out_decode[1], data_out_decode[0]};
 endmodule

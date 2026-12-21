@@ -53,7 +53,7 @@ module control(
         ctl_write_en = 0;
         ctl_swap_en = 0;
         ctl_address_select = 0;
-        bus_ctl_rw = 0;
+        bus_ctl_rw = 1;
         ctl_skl = 0;
         ctl_bus_src = SRC_BUS;
 
@@ -83,7 +83,7 @@ module control(
                     4'b1011: begin
                         // IOW
                         ctl_address_select = 1;
-                        bus_ctl_rw = 1;
+                        bus_ctl_rw = 0;
                     end
                     4'b1100: begin
                         // LOA
@@ -93,7 +93,7 @@ module control(
                     4'b1101: begin
                         // STO
                         ctl_address_select = 1;
-                        bus_ctl_rw = 1;
+                        bus_ctl_rw = 0;
                     end
                     4'b1110: begin
                         // SKL

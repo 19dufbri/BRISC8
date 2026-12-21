@@ -5,6 +5,7 @@ riderModule.iml
 /_ReSharper.Caches/
 /.vs
 */target/*
-BRISC8SV/build
+BRISC8SV/testbench/build
+BRISC8SV/testbench/target
 .idea/
 obj_dir/

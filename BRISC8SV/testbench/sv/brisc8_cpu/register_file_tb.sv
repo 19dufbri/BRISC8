@@ -17,7 +17,10 @@ module register_file_tb(
     output logic [7:0] reg_b,
     output logic [7:0] reg_address,
 
-    output logic [31:0] dbg_reg_state
+    output logic [7:0] dbg_reg_state_0,
+    output logic [7:0] dbg_reg_state_1,
+    output logic [7:0] dbg_reg_state_2,
+    output logic [7:0] dbg_reg_state_3
 );
     register_file regs (
         .main_bus (main_bus),
@@ -39,5 +42,8 @@ module register_file_tb(
         .reg_address (reg_address)
     );
 
-    assign dbg_reg_state = {regs.data_out_decode[3], regs.data_out_decode[2], regs.data_out_decode[1], regs.data_out_decode[0]};
+    assign dbg_reg_state_0 = regs.data_out_decode[0];
+    assign dbg_reg_state_1 = regs.data_out_decode[1];
+    assign dbg_reg_state_2 = regs.data_out_decode[2];
+    assign dbg_reg_state_3 = regs.data_out_decode[3];
 endmodule
