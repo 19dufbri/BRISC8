@@ -262,7 +262,6 @@ fn mem_read(addr: u8, data: u8) -> Result<(), Whatever> {
     Ok(())
 }
 
-
 #[test_case(0x80, 0xAB)]
 #[test_case(0x30, 0x00)]
 #[test_case(0xFF, 0xFF)]
@@ -302,8 +301,120 @@ fn mem_write(addr: u8, data: u8) -> Result<(), Whatever> {
     assert_eq!(cpu.dbg_phase, 1);
     assert_eq!(cpu.dbg_instruction, sto_instruction);
     assert_eq!(cpu.address_out, addr);
+    assert_eq!(cpu.data_bus_out, data);
+    assert_eq!(cpu.bus_ctl_rw, 0);
+    assert_eq!(cpu.bus_ctl_io, 0);
+
+    cpu.data_bus_in = data;
+    cpu.clock = 1;
+    cpu.eval();
+
+    assert_eq!(cpu.dbg_phase, 0);
+    assert_eq!(cpu.dbg_instruction, sto_instruction);
+    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
+    assert_reg(&cpu, data, 0x1);
+
+    Ok(())
+}
+
+#[test_case(0x80, 0xAB)]
+#[test_case(0x30, 0x00)]
+#[test_case(0xFF, 0xFF)]
+#[test_case(0x00, 0x0F)]
+#[test_case(0xAC, 0xF0)]
+fn io_read(addr: u8, data: u8) -> Result<(), Whatever> {
+    let runtime = construct_rt()?;
+    let mut cpu = runtime.create_model_simple::<Brisc8Cpu>().whatever_context("Failed to construct model.")?;
+    reset_cpu(&mut cpu);
+    
+    lir(&mut cpu, addr, 0x0);
+
+    // IOR r1, r0
+    let loa_instruction = 0xA4;
+
+    cpu.clock = 0;
+    cpu.eval();
+
+    assert_eq!(cpu.dbg_phase, 0);
+    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+
+    cpu.data_bus_in = loa_instruction;
+    cpu.clock = 1;
+    cpu.eval();
+
+    assert_eq!(cpu.dbg_phase, 1);
+    assert_eq!(cpu.dbg_instruction, loa_instruction);
+    assert_eq!(cpu.address_out, addr);
+    assert_eq!(cpu.bus_ctl_rw, 1);
+    assert_eq!(cpu.bus_ctl_io, 1);
+
+    cpu.clock = 0;
+    cpu.eval();
+
+    assert_eq!(cpu.dbg_phase, 1);
+    assert_eq!(cpu.dbg_instruction, loa_instruction);
+    assert_eq!(cpu.address_out, addr);
+    assert_eq!(cpu.bus_ctl_rw, 1);
+    assert_eq!(cpu.bus_ctl_io, 1);
+
+    cpu.data_bus_in = data;
+    cpu.clock = 1;
+    cpu.eval();
+
+    assert_eq!(cpu.dbg_phase, 0);
+    assert_eq!(cpu.dbg_instruction, loa_instruction);
+    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_ctl_rw, 1);
+    assert_eq!(cpu.bus_ctl_io, 0);
+    assert_reg(&cpu, data, 0x1);
+
+    Ok(())
+}
+
+#[test_case(0x80, 0xAB)]
+#[test_case(0x30, 0x00)]
+#[test_case(0xFF, 0xFF)]
+#[test_case(0x00, 0x0F)]
+#[test_case(0xAC, 0xF0)]
+fn io_write(addr: u8, data: u8) -> Result<(), Whatever> {
+    let runtime = construct_rt()?;
+    let mut cpu = runtime.create_model_simple::<Brisc8Cpu>().whatever_context("Failed to construct model.")?;
+    reset_cpu(&mut cpu);
+    
+    lir(&mut cpu, addr, 0x0);
+    lir(&mut cpu, data, 0x1);
+
+    // STO r1, r0
+    let sto_instruction = 0xB4;
+
+    cpu.clock = 0;
+    cpu.eval();
+
+    assert_eq!(cpu.dbg_phase, 0);
+    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+
+    cpu.data_bus_in = sto_instruction;
+    cpu.clock = 1;
+    cpu.eval();
+
+    assert_eq!(cpu.dbg_phase, 1);
+    assert_eq!(cpu.dbg_instruction, sto_instruction);
+    assert_eq!(cpu.address_out, addr);
+    assert_eq!(cpu.data_bus_out, data);
+    assert_eq!(cpu.bus_ctl_rw, 0);
+    assert_eq!(cpu.bus_ctl_io, 1);
+
+    cpu.clock = 0;
+    cpu.eval();
+
+    assert_eq!(cpu.dbg_phase, 1);
+    assert_eq!(cpu.dbg_instruction, sto_instruction);
+    assert_eq!(cpu.address_out, addr);
+    assert_eq!(cpu.data_bus_out, data);
+    assert_eq!(cpu.bus_ctl_rw, 0);
+    assert_eq!(cpu.bus_ctl_io, 1);
 
     cpu.data_bus_in = data;
     cpu.clock = 1;
