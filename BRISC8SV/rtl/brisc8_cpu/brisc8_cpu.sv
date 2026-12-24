@@ -5,7 +5,8 @@ module brisc8_cpu (
 
     output logic [7:0] data_bus_out,
     output logic [7:0] address_out,
-    output logic bus_ctl_rw
+    output logic bus_ctl_rw,
+    output logic bus_ctl_io
 );
     bus_src_t ctl_bus_src;
     logic [7:0] main_bus;
@@ -85,6 +86,7 @@ module brisc8_cpu (
         .ctl_a_select (ctl_a_select),
         .ctl_b_select (ctl_b_select),
 
-        .bus_ctl_rw (bus_ctl_rw)
+        .bus_ctl_rw (bus_ctl_rw),
+        .bus_ctl_io (bus_ctl_io)
     );
 endmodule

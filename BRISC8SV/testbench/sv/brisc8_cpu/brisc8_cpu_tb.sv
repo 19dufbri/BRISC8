@@ -6,6 +6,7 @@ module brisc8_cpu_tb (
     output logic [7:0] data_bus_out,
     output logic [7:0] address_out,
     output logic bus_ctl_rw,
+    output logic bus_ctl_io,
 
     output logic dbg_phase,
     output logic [7:0] dbg_instruction,
@@ -22,7 +23,8 @@ module brisc8_cpu_tb (
         .data_bus_in(data_bus_in),
         .data_bus_out(data_bus_out),
         .address_out(address_out),
-        .bus_ctl_rw(bus_ctl_rw)
+        .bus_ctl_rw(bus_ctl_rw),
+        .bus_ctl_io(bus_ctl_io)
     );
 
     assign dbg_phase = cpu.control.phase;

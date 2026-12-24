@@ -19,7 +19,8 @@ module control(
     output logic [1:0] ctl_a_select,
     output logic [1:0] ctl_b_select,
 
-    output logic bus_ctl_rw
+    output logic bus_ctl_rw,
+    output logic bus_ctl_io
 );
     reg [7:0] instruction;
     reg phase;
@@ -53,9 +54,11 @@ module control(
         ctl_write_en = 0;
         ctl_swap_en = 0;
         ctl_address_select = 0;
-        bus_ctl_rw = 1;
         ctl_skl = 0;
         ctl_bus_src = SRC_BUS;
+
+        bus_ctl_rw = 1;
+        bus_ctl_io = 0;
 
         case (phase)
             'b0: begin
@@ -79,11 +82,13 @@ module control(
                         // IOR
                         ctl_write_en = 1;
                         ctl_address_select = 1;
+                        bus_ctl_io = 1;
                     end
                     4'b1011: begin
                         // IOW
                         ctl_address_select = 1;
                         bus_ctl_rw = 0;
+                        bus_ctl_io = 1;
                     end
                     4'b1100: begin
                         // LOA
