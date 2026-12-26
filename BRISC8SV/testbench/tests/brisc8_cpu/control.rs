@@ -1,8 +1,10 @@
-use brisc8sv::components::control::Control;
-use marlin::verilator::{AsDynamicVerilatedModel, VerilatorRuntime, VerilatorRuntimeOptions};
+use marlin::{verilator::{AsDynamicVerilatedModel, VerilatorRuntime, VerilatorRuntimeOptions}, verilog::prelude::verilog};
 use std::path::Path;
 use snafu::{ResultExt, Whatever};
 use test_case::test_case;
+
+#[verilog(src = "./sv/brisc8_cpu/control_tb.sv", name = "control_tb")]
+pub struct Control;
 
 fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
     VerilatorRuntime::new(

@@ -1,10 +1,10 @@
 module brisc8_cpu (
     input logic clock,
     input logic reset,
-    input logic [7:0] data_bus_in,
+    input logic [7:0] bus_rdata,
 
-    output logic [7:0] data_bus_out,
-    output logic [7:0] address_out,
+    output logic [7:0] bus_wdata,
+    output logic [7:0] bus_addr,
     output logic bus_ctl_rw,
     output logic bus_ctl_io
 );
@@ -25,10 +25,10 @@ module brisc8_cpu (
     logic alu_a_lt_b;
 
     always_comb begin
-        data_bus_out = reg_a_bus;
+        bus_wdata = reg_a_bus;
 
         case (ctl_bus_src)
-            SRC_BUS: main_bus = data_bus_in;
+            SRC_BUS: main_bus = bus_rdata;
             SRC_ALU: main_bus = alu_data_out;
             default: main_bus = 8'h00;
         endcase
@@ -51,7 +51,7 @@ module brisc8_cpu (
 
         .reg_a (reg_a_bus),
         .reg_b (reg_b_bus),
-        .reg_address (address_out)
+        .reg_address (bus_addr)
     );
 
     alu alu (

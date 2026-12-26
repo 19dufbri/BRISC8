@@ -1,8 +1,10 @@
-use brisc8sv::components::brisc8_cpu::Brisc8Cpu;
-use marlin::verilator::{AsDynamicVerilatedModel, VerilatorRuntime, VerilatorRuntimeOptions};
+use marlin::{verilator::{AsDynamicVerilatedModel, VerilatorRuntime, VerilatorRuntimeOptions}, verilog::prelude::verilog};
 use std::path::Path;
 use snafu::{ResultExt, Whatever};
 use test_case::{test_case};
+
+#[verilog(src = "./sv/brisc8_cpu/brisc8_cpu_tb.sv", name = "brisc8_cpu_tb")]
+pub struct Brisc8Cpu;
 
 fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
     VerilatorRuntime::new(
@@ -29,7 +31,7 @@ fn reset_and_fetch() -> Result<(), Whatever> {
     let mut cpu = runtime.create_model_simple::<Brisc8Cpu>().whatever_context("Failed to construct model.")?;
     cpu.reset = 0;
     cpu.clock = 0;
-    cpu.data_bus_in = 0x00;
+    cpu.bus_rdata = 0x00;
     cpu.eval();
 
     cpu.reset = 1;
@@ -37,7 +39,7 @@ fn reset_and_fetch() -> Result<(), Whatever> {
     cpu.eval();
     
     assert_eq!(cpu.dbg_phase, 0);
-    assert_eq!(cpu.address_out, 0x00);
+    assert_eq!(cpu.bus_addr, 0x00);
     assert_eq!(cpu.dbg_reg_state_3, 0x00);
     assert_eq!(cpu.dbg_ctl_pc_inc, 0);
     assert_eq!(cpu.bus_ctl_rw, 1);
@@ -47,13 +49,13 @@ fn reset_and_fetch() -> Result<(), Whatever> {
     cpu.eval();
    
     assert_eq!(cpu.dbg_phase, 0);
-    assert_eq!(cpu.address_out, 0x00);
+    assert_eq!(cpu.bus_addr, 0x00);
     assert_eq!(cpu.dbg_reg_state_3, 0x00);
     assert_eq!(cpu.dbg_ctl_pc_inc, 1);
     assert_eq!(cpu.bus_ctl_rw, 1);
 
     // ADD r0, r0 - harmless for test
-    cpu.data_bus_in = 0x80;
+    cpu.bus_rdata = 0x80;
     cpu.clock = 1;
     cpu.eval();
 
@@ -76,7 +78,7 @@ fn reset_and_fetch() -> Result<(), Whatever> {
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
-    assert_eq!(cpu.address_out, 0x01);
+    assert_eq!(cpu.bus_addr, 0x01);
     assert_eq!(cpu.dbg_instruction, 0x80);
     assert_eq!(cpu.dbg_reg_state_3, 0x01);
     assert_eq!(cpu.dbg_ctl_pc_inc, 1);
@@ -86,14 +88,14 @@ fn reset_and_fetch() -> Result<(), Whatever> {
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
-    assert_eq!(cpu.address_out, 0x01);
+    assert_eq!(cpu.bus_addr, 0x01);
     assert_eq!(cpu.dbg_instruction, 0x80);
     assert_eq!(cpu.dbg_reg_state_3, 0x01);
     assert_eq!(cpu.dbg_ctl_pc_inc, 1);
     assert_eq!(cpu.bus_ctl_rw, 1);
 
     // NAND r1, r1 - Harmless
-    cpu.data_bus_in = 0x95;
+    cpu.bus_rdata = 0x95;
     cpu.clock = 1;
     cpu.eval();
 
@@ -121,7 +123,7 @@ fn reset_and_fetch() -> Result<(), Whatever> {
     assert_eq!(cpu.dbg_ctl_pc_inc, 1);
     assert_eq!(cpu.bus_ctl_rw, 1);
 
-    cpu.data_bus_in = 0xAF;
+    cpu.bus_rdata = 0xAF;
     cpu.clock = 0;
     cpu.eval();
 
@@ -227,15 +229,15 @@ fn mem_read(addr: u8, data: u8) -> Result<(), Whatever> {
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
 
-    cpu.data_bus_in = loa_instruction;
+    cpu.bus_rdata = loa_instruction;
     cpu.clock = 1;
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 1);
     assert_eq!(cpu.dbg_instruction, loa_instruction);
-    assert_eq!(cpu.address_out, addr);
+    assert_eq!(cpu.bus_addr, addr);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
 
@@ -244,17 +246,17 @@ fn mem_read(addr: u8, data: u8) -> Result<(), Whatever> {
 
     assert_eq!(cpu.dbg_phase, 1);
     assert_eq!(cpu.dbg_instruction, loa_instruction);
-    assert_eq!(cpu.address_out, addr);
+    assert_eq!(cpu.bus_addr, addr);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
 
-    cpu.data_bus_in = data;
+    cpu.bus_rdata = data;
     cpu.clock = 1;
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
     assert_eq!(cpu.dbg_instruction, loa_instruction);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
     assert_reg(&cpu, data, 0x1);
@@ -282,16 +284,16 @@ fn mem_write(addr: u8, data: u8) -> Result<(), Whatever> {
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
 
-    cpu.data_bus_in = sto_instruction;
+    cpu.bus_rdata = sto_instruction;
     cpu.clock = 1;
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 1);
     assert_eq!(cpu.dbg_instruction, sto_instruction);
-    assert_eq!(cpu.address_out, addr);
-    assert_eq!(cpu.data_bus_out, data);
+    assert_eq!(cpu.bus_addr, addr);
+    assert_eq!(cpu.bus_wdata, data);
     assert_eq!(cpu.bus_ctl_rw, 0);
     assert_eq!(cpu.bus_ctl_io, 0);
 
@@ -300,18 +302,18 @@ fn mem_write(addr: u8, data: u8) -> Result<(), Whatever> {
 
     assert_eq!(cpu.dbg_phase, 1);
     assert_eq!(cpu.dbg_instruction, sto_instruction);
-    assert_eq!(cpu.address_out, addr);
-    assert_eq!(cpu.data_bus_out, data);
+    assert_eq!(cpu.bus_addr, addr);
+    assert_eq!(cpu.bus_wdata, data);
     assert_eq!(cpu.bus_ctl_rw, 0);
     assert_eq!(cpu.bus_ctl_io, 0);
 
-    cpu.data_bus_in = data;
+    cpu.bus_rdata = data;
     cpu.clock = 1;
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
     assert_eq!(cpu.dbg_instruction, sto_instruction);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
     assert_reg(&cpu, data, 0x1);
@@ -338,15 +340,15 @@ fn io_read(addr: u8, data: u8) -> Result<(), Whatever> {
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
 
-    cpu.data_bus_in = loa_instruction;
+    cpu.bus_rdata = loa_instruction;
     cpu.clock = 1;
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 1);
     assert_eq!(cpu.dbg_instruction, loa_instruction);
-    assert_eq!(cpu.address_out, addr);
+    assert_eq!(cpu.bus_addr, addr);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 1);
 
@@ -355,17 +357,17 @@ fn io_read(addr: u8, data: u8) -> Result<(), Whatever> {
 
     assert_eq!(cpu.dbg_phase, 1);
     assert_eq!(cpu.dbg_instruction, loa_instruction);
-    assert_eq!(cpu.address_out, addr);
+    assert_eq!(cpu.bus_addr, addr);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 1);
 
-    cpu.data_bus_in = data;
+    cpu.bus_rdata = data;
     cpu.clock = 1;
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
     assert_eq!(cpu.dbg_instruction, loa_instruction);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
     assert_reg(&cpu, data, 0x1);
@@ -393,16 +395,16 @@ fn io_write(addr: u8, data: u8) -> Result<(), Whatever> {
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
 
-    cpu.data_bus_in = sto_instruction;
+    cpu.bus_rdata = sto_instruction;
     cpu.clock = 1;
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 1);
     assert_eq!(cpu.dbg_instruction, sto_instruction);
-    assert_eq!(cpu.address_out, addr);
-    assert_eq!(cpu.data_bus_out, data);
+    assert_eq!(cpu.bus_addr, addr);
+    assert_eq!(cpu.bus_wdata, data);
     assert_eq!(cpu.bus_ctl_rw, 0);
     assert_eq!(cpu.bus_ctl_io, 1);
 
@@ -411,18 +413,18 @@ fn io_write(addr: u8, data: u8) -> Result<(), Whatever> {
 
     assert_eq!(cpu.dbg_phase, 1);
     assert_eq!(cpu.dbg_instruction, sto_instruction);
-    assert_eq!(cpu.address_out, addr);
-    assert_eq!(cpu.data_bus_out, data);
+    assert_eq!(cpu.bus_addr, addr);
+    assert_eq!(cpu.bus_wdata, data);
     assert_eq!(cpu.bus_ctl_rw, 0);
     assert_eq!(cpu.bus_ctl_io, 1);
 
-    cpu.data_bus_in = data;
+    cpu.bus_rdata = data;
     cpu.clock = 1;
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
     assert_eq!(cpu.dbg_instruction, sto_instruction);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
     assert_reg(&cpu, data, 0x1);
@@ -448,7 +450,7 @@ fn sign_extend4(data: u8) -> u8 {
 fn reset_cpu(cpu: &mut Brisc8Cpu) {
     cpu.reset = 0;
     cpu.clock = 0;
-    cpu.data_bus_in = 0x00;
+    cpu.bus_rdata = 0x00;
     cpu.eval();
 
     cpu.reset = 1;
@@ -457,7 +459,7 @@ fn reset_cpu(cpu: &mut Brisc8Cpu) {
 
     assert_eq!(cpu.dbg_phase, 0);
     assert_eq!(cpu.dbg_instruction, 0x00);
-    assert_eq!(cpu.address_out, 0x00);
+    assert_eq!(cpu.bus_addr, 0x00);
     assert_eq!(cpu.bus_ctl_rw, 1);
 
     cpu.reset = 0;
@@ -470,7 +472,7 @@ fn run_basic_instruction(cpu: &mut Brisc8Cpu, instruction: u8) {
     assert_eq!(cpu.dbg_phase, 0);
 
     // sanity checks
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
 
@@ -478,12 +480,12 @@ fn run_basic_instruction(cpu: &mut Brisc8Cpu, instruction: u8) {
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 0);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
 
     cpu.clock = 1;
-    cpu.data_bus_in = instruction;
+    cpu.bus_rdata = instruction;
     cpu.eval();
 
     assert_eq!(cpu.dbg_phase, 1);
@@ -500,7 +502,7 @@ fn run_basic_instruction(cpu: &mut Brisc8Cpu, instruction: u8) {
 
     assert_eq!(cpu.dbg_phase, 0);
     assert_eq!(cpu.dbg_instruction, instruction);
-    assert_eq!(cpu.address_out, cpu.dbg_reg_state_3);
+    assert_eq!(cpu.bus_addr, cpu.dbg_reg_state_3);
     assert_eq!(cpu.bus_ctl_rw, 1);
     assert_eq!(cpu.bus_ctl_io, 0);
 }

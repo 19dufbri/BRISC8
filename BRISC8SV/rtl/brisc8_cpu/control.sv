@@ -22,8 +22,8 @@ module control(
     output logic bus_ctl_rw,
     output logic bus_ctl_io
 );
-    reg [7:0] instruction;
-    reg phase;
+    logic [7:0] instruction;
+    logic phase;
 
     logic [3:0] opcode;
 

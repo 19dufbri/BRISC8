@@ -1,7 +1,9 @@
-use brisc8sv::components::register8::Register8;
-use marlin::verilator::{AsDynamicVerilatedModel, VerilatorRuntime, VerilatorRuntimeOptions};
+use marlin::{verilator::{AsDynamicVerilatedModel, VerilatorRuntime, VerilatorRuntimeOptions}, verilog::prelude::verilog};
 use snafu::{ResultExt, Whatever};
 use std::path::Path;
+
+#[verilog(src = "../rtl/brisc8_cpu/register8.sv", name = "register8")]
+pub struct Register8;
 
 fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
     VerilatorRuntime::new(

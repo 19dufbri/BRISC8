@@ -1,8 +1,11 @@
-use brisc8sv::components::alu::Alu;
+use marlin::verilog::prelude::*;
 use marlin::verilator::{AsDynamicVerilatedModel, VerilatorRuntime, VerilatorRuntimeOptions};
 use snafu::Whatever;
 use std::path::Path;
 use snafu::ResultExt;
+
+#[verilog(src = "../rtl/brisc8_cpu/alu.sv", name = "alu")]
+pub struct Alu;
 
 fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
     VerilatorRuntime::new(

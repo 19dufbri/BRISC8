@@ -1,10 +1,10 @@
 module brisc8_cpu_tb (
     input logic clock,
     input logic reset,
-    input logic [7:0] data_bus_in,
+    input logic [7:0] bus_rdata,
 
-    output logic [7:0] data_bus_out,
-    output logic [7:0] address_out,
+    output logic [7:0] bus_wdata,
+    output logic [7:0] bus_addr,
     output logic bus_ctl_rw,
     output logic bus_ctl_io,
 
@@ -20,9 +20,9 @@ module brisc8_cpu_tb (
     brisc8_cpu cpu (
         .clock(clock),
         .reset(reset),
-        .data_bus_in(data_bus_in),
-        .data_bus_out(data_bus_out),
-        .address_out(address_out),
+        .bus_rdata(bus_rdata),
+        .bus_wdata(bus_wdata),
+        .bus_addr(bus_addr),
         .bus_ctl_rw(bus_ctl_rw),
         .bus_ctl_io(bus_ctl_io)
     );

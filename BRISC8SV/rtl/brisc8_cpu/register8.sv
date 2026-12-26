@@ -1,9 +1,9 @@
 module register8(
-    input [7:0] data_in,
-    input reset,
-    input clock,
-    input select,
-    output reg [7:0] data_out
+    input logic [7:0] data_in,
+    input logic reset,
+    input logic clock,
+    input logic select,
+    output logic [7:0] data_out
 );
     always @(posedge clock) begin
         if (reset) begin
