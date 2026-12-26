@@ -20,6 +20,7 @@ fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
 }
 
 #[test]
+#[snafu::report]
 fn reset() -> Result<(), Whatever> {
     let runtime = construct_rt()?;
     let mut control = runtime.create_model_simple::<Control>().whatever_context("Failed to construct model.")?;

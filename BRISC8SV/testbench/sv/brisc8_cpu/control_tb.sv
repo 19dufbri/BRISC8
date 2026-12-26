@@ -19,6 +19,7 @@ module control_tb(
     output logic [1:0] ctl_b_select,
 
     output logic bus_ctl_rw,
+    output logic bus_ctl_io,
 
     output logic dbg_phase,
     output logic [7:0]dbg_instruction,
@@ -50,7 +51,8 @@ module control_tb(
         .ctl_a_select (ctl_a_select),
         .ctl_b_select (ctl_b_select),
 
-        .bus_ctl_rw (bus_ctl_rw)
+        .bus_ctl_rw (bus_ctl_rw),
+        .bus_ctl_io (bus_ctl_io)
     );
     assign dbg_phase = control_inner.phase;
     assign dbg_instruction = control_inner.instruction;
