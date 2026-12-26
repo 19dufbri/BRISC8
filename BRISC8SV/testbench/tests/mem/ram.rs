@@ -10,7 +10,7 @@ const WRITE: u8 = 0;
 
 fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
     VerilatorRuntime::new(
-        Path::new("build"),
+        Path::new("target/build"),
         &[
             "../rtl/mem/ram.sv".as_ref(),
         ],

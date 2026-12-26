@@ -1,4 +1,6 @@
-module brisc8_cpu_tb (
+module brisc8_cpu_tb
+    import brisc8_pkg::*;
+(
     input logic clock,
     input logic reset,
     input logic [7:0] bus_rdata,

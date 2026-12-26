@@ -9,8 +9,10 @@ pub struct Alu;
 
 fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
     VerilatorRuntime::new(
-        Path::new("build"),
-        &["../rtl/brisc8_cpu/alu.sv".as_ref()],
+        Path::new("target/build"),
+        &[
+            "../rtl/brisc8_cpu/alu.sv".as_ref(),
+        ],
         &[],
         [],
         VerilatorRuntimeOptions::default(),

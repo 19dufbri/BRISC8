@@ -7,13 +7,14 @@ pub struct RegisterFile;
 
 fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
     VerilatorRuntime::new(
-        Path::new("build"),
+        Path::new("target/build"),
         &[
+            "../rtl/brisc8_cpu/brisc8_pkg.sv".as_ref(),
             "./sv/brisc8_cpu/register_file_tb.sv".as_ref(),
-            "../rtl/brisc8_cpu/register_file.sv".as_ref(),
-            "../rtl/brisc8_cpu/register8.sv".as_ref(),
         ],
-        &[],
+        &[
+            "../rtl/brisc8_cpu/".as_ref(),
+        ],
         [],
         VerilatorRuntimeOptions::default(),
     ).whatever_context("Couldn't create verilator runtime.")

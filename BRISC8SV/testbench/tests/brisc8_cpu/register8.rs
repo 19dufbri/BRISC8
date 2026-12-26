@@ -7,7 +7,7 @@ pub struct Register8;
 
 fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
     VerilatorRuntime::new(
-        Path::new("build"),
+        Path::new("target/build"),
         &[
             "../rtl/brisc8_cpu/register8.sv".as_ref(),
         ],

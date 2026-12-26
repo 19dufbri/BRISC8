@@ -1,4 +1,6 @@
-module control(
+module control
+    import brisc8_pkg::*;
+(
     input logic [7:0] main_bus,
     input logic clock,
     input logic reset,
