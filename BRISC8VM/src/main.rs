@@ -21,11 +21,12 @@ fn main() {
         core.set_memory(index as u8, *byte);
     }
 
-    core.set_peripheral(0x00, Box::new(Console {}));
-    core.set_peripheral(0xFF, Box::new(System {}));
+    core.set_peripheral(0x00, &Console {});
+    let system = System::new();
+    core.set_peripheral(0xFF, &system);
 
     println!("Starting BRISC8 Core...");
-    loop {
+    while !system.is_halted() {
         core.do_cycle();
     }
 }

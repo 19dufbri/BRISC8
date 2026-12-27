@@ -126,3 +126,66 @@ fn prog_0_read_write_halt() -> Result<(), Whatever> {
 
     Ok(())
 }
+
+#[test]
+#[snafu::report]
+fn prog_1_skl() -> Result<(), Whatever> {
+    // identity mapping
+    let (program, _) = assemble(include_str!("./asm/1_skl.b8a").as_bytes());
+    IMAGE.replace(program);
+
+    let mut soc_vm = Brisc8core::new();
+    for i in 0..=255 {
+        soc_vm.set_memory(i, program[i as usize]);
+    }
+    let system_vm = System::new();
+    soc_vm.set_peripheral(0xFF, &system_vm);
+
+    let runtime = construct_rt()?;
+    let mut soc = runtime.create_model_simple::<Brisc8Soc>().whatever_context("Couldn't create verilator model.")?;
+    soc.clock = 0;
+    soc.reset = 1;
+    soc.eval();
+
+    soc.clock = 1;
+    soc.eval();
+
+    soc.reset = 0;
+
+    let mut count = 0;
+    while soc.halt == 0 && !system_vm.is_halted() {
+        assert!(count < 33, "Took too long, infinite loop?");
+
+        soc_vm.do_cycle();
+        soc.clock = 0;
+        soc.eval();
+        soc.clock = 1;
+        soc.eval();
+        soc.clock = 0;
+        soc.eval();
+        soc.clock = 1;
+        soc.eval();
+
+        count += 1;
+    }
+    assert_eq!(soc.halt == 1, system_vm.is_halted());
+
+    assert_addr(&mut soc, 0x80, 0x00);
+    assert_addr(&mut soc, 0x81, 0x81);
+    assert_addr(&mut soc, 0x82, 0x82);
+    assert_addr(&mut soc, 0x83, 0x00);
+
+    for i in 0..=255 {
+        soc.dbg_ram_addr = i;
+        soc.eval();
+        assert_eq!(soc.dbg_ram_data, soc_vm.get_memory(i));
+    }
+
+    Ok(())
+}
+
+fn assert_addr(cpu_sv: &mut Brisc8Soc, addr: u8, data: u8) {
+    cpu_sv.dbg_ram_addr = addr;
+    cpu_sv.eval();
+    assert_eq!(cpu_sv.dbg_ram_data, data);
+}
