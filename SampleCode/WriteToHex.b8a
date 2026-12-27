@@ -1,0 +1,12 @@
+LIR %R0, #0x21
+LIR %R1, #0x10
+IOW %R1, %R0
+LIR %R0, #0x43
+LIR %R1, #0x11
+IOW %R1, %R0
+LIR %R0, #0x65
+LIR %R1, #0x12
+IOW %R1, %R0
+
+LIR %R0, #0xFF
+IOW %R0, %R0
