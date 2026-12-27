@@ -92,9 +92,17 @@ name = "brisc8sv"
 version = "0.1.0"
 dependencies = [
  "brisc8asm",
+ "brisc8vm",
  "marlin",
  "snafu",
  "test-case",
+]
+
+[[package]]
+name = "brisc8vm"
+version = "0.1.0"
+dependencies = [
+ "clap",
 ]
 
 [[package]]

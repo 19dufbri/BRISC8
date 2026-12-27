@@ -1,13 +1,13 @@
 use crate::peripherals::Peripheral;
 
-pub struct Brisc8core {
+pub struct Brisc8core<'a> {
     memory: [u8; 0x100],
     registers: [u8; 0x04],
-    peripherals: [Option<Box<dyn Peripheral>>; 0x100],
+    peripherals: [Option<&'a dyn Peripheral>; 0x100],
 }
 
-impl Brisc8core {
-    pub fn new() -> Brisc8core {
+impl<'a> Brisc8core<'a> {
+    pub fn new() -> Brisc8core<'a> {
         return Brisc8core {
             memory: [0; 0x100],
             registers: [0; 0x04],
@@ -15,12 +15,16 @@ impl Brisc8core {
         };
     }
 
-    pub fn set_peripheral(&mut self, addr: u8, peripheral: Box<dyn Peripheral>) -> () {
+    pub fn set_peripheral(&mut self, addr: u8, peripheral: &'a dyn Peripheral) -> () {
         self.peripherals[addr as usize] = Some(peripheral);
     }
 
     pub fn set_memory(&mut self, addr: u8, data: u8) -> () {
         self.memory[addr as usize] = data;
+    }
+
+    pub fn get_memory(&self, addr: u8) -> u8 {
+        self.memory[addr as usize]
     }
 
     pub fn do_cycle(&mut self) -> () {

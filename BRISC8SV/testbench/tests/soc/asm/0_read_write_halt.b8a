@@ -1,8 +1,14 @@
--- Write 0xDEAD to 0xFE
+-- Write 0xDEADBEEF to 0xFC
 LIR %R0, #0xDE
-LIR %R1, #0xFE
+LIR %R1, #0xFC
 STO %R1, %R0
 LIR %R0, #0xAD
+LIR %R1, #0xFD
+STO %R1, %R0
+LIR %R0, #0xBE
+LIR %R1, #0xFE
+STO %R1, %R0
+LIR %R0, #0xEF
 LIR %R1, #0xFF
 STO %R1, %R0
 
