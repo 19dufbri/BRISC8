@@ -1,6 +1,8 @@
 {
   "rust-analyzer.linkedProjects": [
     "BRISC8ASM/Cargo.toml",
-    "BRISC8SV/testbench/Cargo.toml"
+    "BRISC8BFC/Cargo.toml",
+    "BRISC8SV/testbench/Cargo.toml",
+    "BRISC8VM/Cargo.toml"
   ]
 }
