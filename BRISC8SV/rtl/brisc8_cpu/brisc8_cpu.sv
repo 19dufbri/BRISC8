@@ -3,6 +3,7 @@ module brisc8_cpu
 (
     input logic clock,
     input logic reset,
+    input logic halt,
     input logic [7:0] bus_rdata,
 
     output logic [7:0] bus_wdata,
@@ -72,7 +73,8 @@ module brisc8_cpu
     control control (
         .main_bus (main_bus), 
         .clock (clock), 
-        .reset (reset), 
+        .reset (reset),
+        .halt(halt),
 
         .ctl_bus_src (ctl_bus_src),
         .ctl_pc_inc (ctl_pc_inc),

@@ -1,0 +1,10 @@
+-- Write 0xDEAD to 0xFE
+LIR %R0, #0xDE
+LIR %R1, #0xFE
+STO %R1, %R0
+LIR %R0, #0xAD
+LIR %R1, #0xFF
+STO %R1, %R0
+
+-- Halt
+IOW %R1, %R0

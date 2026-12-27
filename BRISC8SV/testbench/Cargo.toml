@@ -9,3 +9,4 @@ marlin = { version = "0.21.1", features = ["verilog"] }
 [dev-dependencies]
 snafu = "0.8.9"
 test-case = "3.4.1"
+brisc8asm = { path = "../../BRISC8ASM" }

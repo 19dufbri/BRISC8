@@ -15,9 +15,14 @@ fn construct_rt() -> Result<VerilatorRuntime, Whatever> {
             "../rtl/mem/ram.sv".as_ref(),
         ],
         &[],
-        [],
+        [dpi_load_byte],
         VerilatorRuntimeOptions::default(),
     ).whatever_context("Couldn't create verilator runtime.")
+}
+
+#[verilog::dpi]
+pub extern "C" fn dpi_load_byte(_addr: u8, data: &mut u8) {
+    *data = 0x00;
 }
 
 #[test]

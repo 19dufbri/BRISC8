@@ -4,6 +4,7 @@ module control
     input logic [7:0] main_bus,
     input logic clock,
     input logic reset,
+    input logic halt,
     output bus_src_t ctl_bus_src,
 
     output logic ctl_pc_inc,
@@ -31,13 +32,13 @@ module control
 
     // Rising edge: load the instruction
     always_ff @(posedge clock) begin
-        if (reset) begin
+        if (reset || halt) begin
             phase      <= 1'b0;
         end else begin
             phase <= !phase;
         end
 
-        if (!phase) begin
+        if (!phase && !halt) begin
             instruction <= main_bus;
         end
     end

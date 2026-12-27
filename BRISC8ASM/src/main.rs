@@ -1,13 +1,8 @@
 use std::io::{BufWriter, Write};
 use std::{fs::File, io::BufReader};
 
+use brisc8asm::assemble;
 use clap::Parser;
-
-use crate::lexer::Lexer;
-use crate::generator::Generator;
-
-mod lexer;
-mod generator;
 
 #[derive(Parser, Debug)]
 struct Args {
@@ -21,15 +16,8 @@ fn main() {
     let args = Args::parse();
     let file = File::open(args.input_file).unwrap();
     let reader = BufReader::new(file);
-    let tokenizer = Lexer::new(reader);
-    let tokens = tokenizer.collect::<Result<Vec<_>, _>>();
-    if let Err(err) = tokens {
-        dbg!(err);
-        panic!("At the disco!");
-    }
 
-    let mut generator = Generator::new();
-    let (result, size) = generator.assemble(tokens.unwrap()).unwrap();
+    let (result, size) = assemble(reader);
 
     let file = File::create(args.output_file).unwrap();
     let mut writer = BufWriter::new(file);
