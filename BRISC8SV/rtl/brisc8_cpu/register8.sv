@@ -12,4 +12,4 @@ module register8(
             data_out <= data_in;
         end
     end
-endmodule;
+endmodule

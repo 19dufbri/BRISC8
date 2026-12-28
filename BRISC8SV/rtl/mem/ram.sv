@@ -19,7 +19,7 @@ module ram(
             end
         end
     `else
-        initial $readmemh("program.hex", mem);
+        initial $readmemh("program.mem", mem);
     `endif
 
     always_ff @(negedge clock) begin

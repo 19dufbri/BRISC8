@@ -1,12 +1,13 @@
-bin/
-obj/
-/packages/
+# Rust Output
+**/target
+
+# Editor Files
 riderModule.iml
 /_ReSharper.Caches/
-/.vs
-**/target
 .idea/
-obj_dir/
+/.vs
+
+# Compiled BRISC8 Files
 *.b8b
 *.b8h
 *.mem

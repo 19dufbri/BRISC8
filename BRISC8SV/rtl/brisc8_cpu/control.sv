@@ -70,7 +70,7 @@ module control
             end
             'b1: begin
                 // Decode phase
-                case (opcode) inside
+                casez (opcode)
                     4'b0???: begin
                         // LI[L|H]
                         ctl_write_en = 1;

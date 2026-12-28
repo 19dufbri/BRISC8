@@ -1,0 +1,25 @@
+# Build directories
+db/
+incremental_db/
+output_files/
+simulation/
+greybox_tmp/
+
+# Local workspace and backups
+*.qws
+*.bak
+*.qsf.bak
+*.cdf
+*.qdf
+*.htm
+
+# Outputs
+*.rpt
+*.summary
+*.smsg
+*.done
+*.jdi
+*.pin
+*.sld
+*.sof
+*.pof
